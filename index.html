@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Đăng Nhập / Menu Buff Nhạy</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(90deg, #243c5a 0%, #58d0e0 100%);
+      overflow: hidden;
+    }
+
+    .top-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #21d3e8;
+      box-shadow: 0 0 8px rgba(33, 211, 232, 0.8);
+    }
+
+    .bubble {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.12) 35%, rgba(0,0,0,0.08) 70%);
+      border: 10px solid rgba(80, 110, 130, 0.25);
+      filter: blur(0.2px);
+      pointer-events: none;
+    }
+
+    .panel {
+      width: min(92vw, 560px);
+      background: linear-gradient(90deg, rgba(18,30,50,0.96), rgba(25,69,84,0.92));
+      border-radius: 30px;
+      padding: 46px 38px;
+      color: #fff;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+    }
+
+    .hidden { display: none; }
+
+    h1 {
+      margin: 0 0 34px;
+      text-align: center;
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .fire {
+      text-align: center;
+      font-size: 52px;
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    .label {
+      text-align: center;
+      font-size: clamp(22px, 3.4vw, 34px);
+      margin-bottom: 18px;
+    }
+
+    .input, .select, .file-text, .btn, .file-fake-btn {
+      width: 100%;
+      border-radius: 14px;
+      border: none;
+      outline: none;
+      font-size: clamp(18px, 3vw, 28px);
+    }
+
+    .input, .select, .file-text {
+      padding: 22px 24px;
+      background: #f4f4f6;
+      color: #111;
+      margin-bottom: 24px;
+    }
+
+    .input::placeholder {
+      color: #b7b7bd;
+    }
+
+    .btn {
+      padding: 22px 24px;
+      background: #f4f4f6;
+      color: #1d7df0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      margin-top: 2px;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .slider {
+      width: 100%;
+      margin: 8px 0 28px;
+      accent-color: #2e86ff;
+    }
+
+    .small-label {
+      text-align: center;
+      font-size: clamp(20px, 3.2vw, 30px);
+      margin: 10px 0 14px;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .file-fake-btn {
+      width: auto;
+      padding: 12px 24px;
+      background: #f4f4f6;
+      color: #1d7df0;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .file-name {
+      color: #ffffff;
+      font-size: clamp(18px, 3vw, 26px);
+      flex: 1;
+      min-width: 160px;
+      opacity: 0.95;
+    }
+
+    .file-real {
+      display: none;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .panel { padding: 34px 22px; border-radius: 24px; }
+      .input, .select, .file-text, .btn { padding: 18px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-line"></div>
+  <div class="bubble"></div>
+
+  <div class="panel" id="loginPanel">
+    <h1>Đăng Nhập</h1>
+    <input id="keyInput" class="input" type="password" placeholder="Nhập key..." />
+    <button id="loginBtn" class="btn">Đăng nhập</button>
+  </div>
+
+  <div class="panel hidden" id="menuPanel">
+    <h1>Menu TOBI</h1>
+    <div class="fire">🔥</div>
+
+    <div class="label">Tốc độ buff☠️</div>
+    <input id="speedRange" class="slider" type="range" min="0" max="1000" value="1000" />
+    <input id="speedValue" class="file-text" type="number" min="0" max="1000" value="1000" />
+
+    <div class="small-label">Chọn file buff nhạy:</div>
+    <div class="file-row">
+      <button type="button" class="file-fake-btn" id="fileTrigger">Chọn tệp</button>
+      <div class="file-name" id="fileName">chưa có tệp nào</div>
+      <input id="fileInput" class="file-real" type="file" />
+    </div>
+
+    <div class="small-label">Chọn game:</div>
+    <select id="gameSelect" class="select">
+      <option value="">-- Chọn game --</option>
+      <option value="freefireth">freefireth</option>
+      <option value="freefiremax">freefiremax</option>
+    </select>
+
+    <button id="useBtn" class="btn">✅Sử dụng buff nhạy</button>
+    <div class="footer-note">TOBI@.Shoptobi.random.vn</div>
+  </div>
+
+  <script>
+    const loginPanel = document.getElementById("loginPanel");
+    const menuPanel = document.getElementById("menuPanel");
+    const keyInput = document.getElementById("keyInput");
+    const loginBtn = document.getElementById("loginBtn");
+
+    const speedRange = document.getElementById("speedRange");
+    const speedValue = document.getElementById("speedValue");
+    const fileTrigger = document.getElementById("fileTrigger");
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+    const gameSelect = document.getElementById("gameSelect");
+    const useBtn = document.getElementById("useBtn");
+
+    function goToMenu() {
+      loginPanel.classList.add("hidden");
+      menuPanel.classList.remove("hidden");
+    }
+
+    const VALID_KEY = "TOBI@";
+
+    loginBtn.addEventListener("click", () => {
+      const key = keyInput.value.trim();
+      if (!key) {
+        alert("Vui lòng nhập key.");
+        keyInput.focus();
+        return;
+      }
+      if (key !== VALID_KEY) {
+        alert("Key không đúng.");
+        keyInput.focus();
+        keyInput.select();
+        return;
+      }
+      goToMenu();
+    });
+
+    keyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    speedRange.addEventListener("input", () => {
+      speedValue.value = speedRange.value;
+    });
+
+    speedValue.addEventListener("input", () => {
+      let val = parseInt(speedValue.value || "0", 10);
+      if (isNaN(val)) val = 0;
+      if (val < 0) val = 0;
+      if (val > 1000) val = 1000;
+      speedValue.value = val;
+      speedRange.value = val;
+    });
+
+    fileTrigger.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) {
+        fileName.textContent = fileInput.files[0].name;
+      } else {
+        fileName.textContent = "chưa có tệp nào";
+      }
+    });
+
+    useBtn.addEventListener("click", () => {
+      const speed = speedValue.value || "0";
+      const game = gameSelect.value;
+      const selectedFile = fileInput.files.length ? fileInput.files[0].name : "chưa chọn tệp";
+
+      if (!game) {
+        alert("Vui lòng chọn game.");
+        return;
+      }
+
+      alert(
+        "Đã chọn:\\n" +
+        "- Tốc độ buff: " + speed + "\\n" +
+        "- Tệp: " + selectedFile + "\\n" +
+        "- Game: " + game
+      );
+    });
+  </script>
+</body>
+</html>
